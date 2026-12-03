@@ -15,7 +15,7 @@ const item = 'self-start hover:underline';
 
 // photo tinted into the site blue: luminance mapped from ink (#0d34a0) up to white
 const Avatar = () => (
-  <a href="#profile" aria-label="profile" className="relative block w-[72px] h-[64px] mb-3">
+  <a href="/#profile" aria-label="profile" className="relative block w-[72px] h-[64px] mb-3">
     <svg width="0" height="0" className="absolute">
       <filter id="duotone" colorInterpolationFilters="sRGB">
         <feColorMatrix type="matrix" values=".284 .557 .108 0 .051  .238 .467 .091 0 .204  .111 .219 .042 0 .627  0 0 0 1 0" />
@@ -32,10 +32,10 @@ const Layout: React.FC<{ children: React.ReactNode; currentPage: Page }> = ({ ch
       <Avatar />
       {/* narrow screens: menu sits on the right of the name's line, without "profile" (the name links there); desktop: stacked under it */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 md:block">
-        <a href="#profile" className={item}>brandon wooding</a>
+        <a href="/#profile" className={item}>brandon wooding</a>
         <nav className="flex flex-wrap md:flex-col gap-x-3 md:mt-[26px]">
           {NAV.map(([page, label]) => (
-            <a key={page} href={`#${page}`} aria-current={currentPage === page ? 'page' : undefined} className={`${item} ${currentPage === page ? 'underline' : ''} ${page === Page.Profile ? 'max-md:hidden' : ''}`}>
+            <a key={page} href={`/#${page}`} aria-current={currentPage === page ? 'page' : undefined} className={`${item} ${currentPage === page ? 'underline' : ''} ${page === Page.Profile ? 'max-md:hidden' : ''}`}>
               {label}
             </a>
           ))}

@@ -13,8 +13,13 @@ import Layout from './layout/Layout';
 // old hashes, still used by the 3D desk's hotspots
 const ALIASES: Record<string, Page> = { home: Page.Profile, writings: Page.Blog, contact: Page.Profile };
 
-// #blog/<post-id> opens one post
+// a post lives at /blog/<post-id>, a real path, so link previews can read its own page (scripts/share-pages.mjs);
+// the old #blog/<post-id> links move there
 const routeFromHash = (): [Page, string?] => {
+  const old = window.location.hash.match(/^#blog\/(.+)/);
+  if (old) history.replaceState(null, '', `/blog/${old[1]}`);
+  const post = window.location.pathname.match(/^\/blog\/([^/]+)/);
+  if (post && !window.location.hash) return [Page.Blog, post[1]];
   const [hash, id] = window.location.hash.replace('#', '').split('/');
   if (ALIASES[hash]) return [ALIASES[hash]];
   return (Object.values(Page) as string[]).includes(hash) ? [hash as Page, id] : [Page.Profile];

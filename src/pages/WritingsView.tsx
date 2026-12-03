@@ -66,7 +66,7 @@ const WritingsView: React.FC<{ postId?: string }> = ({ postId }) => {
       <ul className="mt-8 border-t border-rule">
         {POSTS.map((p) => (
           <li key={p.id} className="border-b border-rule">
-            <a href={`#blog/${p.id}`} className="block py-4 hover:[&>span]:underline">
+            <a href={`/blog/${p.id}`} className="block py-4 hover:[&>span]:underline">
               <span>{p.title}</span>
               <time className={date}>{formatDate(p.date)}</time>
             </a>
