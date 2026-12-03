@@ -1,95 +1,31 @@
-
 import React from 'react';
-import { Page } from '../../types';
-import { SiGithub, SiLinkedin } from "react-icons/si";
-import { FaFileAlt } from "react-icons/fa";
-import GithubIcon from "../assets/icons/github.svg?react";
-import LinkedinIcon from "../assets/icons/linkedin.svg?react";
-import CvIcon from "../assets/icons/cv.svg?react";
+import { FiAtSign, FiFileText, FiGithub, FiLinkedin } from 'react-icons/fi';
+import { EMAIL } from '../layout/Layout';
 
+const link = 'underline decoration-1';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
-interface HomeViewProps {
-  onNavigate: (page: Page) => void;
-}
-
-const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
-  return (
-    <div className="flex flex-col items-center justify-center min-h-[85vh] px-6 py-20 text-center animate-in fade-in duration-1000">
-      <div className="max-w-4xl w-full space-y-12">
-        <div className="space-y-10">
-          <h1 className="technical-mono text-3xl md:text-5xl font-bold tracking-tighter uppercase leading-none">
-            Brandon Wooding
-          </h1>
-          
-          <div className="flex items-center justify-center gap-10">
-            <IconSocialLink
-              icon={<LinkedinIcon className="w-7 h-7" />}
-              label="LinkedIn"
-              href="https://www.linkedin.com/in/brandonwooding"
-              target="_blank"
-              rel="noopener noreferrer"
-            />
-            <IconSocialLink
-              icon={<GithubIcon className="w-7 h-7" />}
-              label="GitHub"
-              href="https://www.github.com/brandonwooding"
-              target="_blank"
-              rel="noopener noreferrer"
-            />
-            <IconSocialLink
-              icon={<CvIcon className="w-7 h7" />}
-              label="CV"
-              href="/cv.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            />
-          </div>
-
-
-        </div>
-
-        <div className="w-8 h-[1px] bg-gray-200 dark:bg-gray-800 mx-auto"></div>
-
-        <nav className="flex flex-col items-center justify-center gap-8">
-          <button
-            onClick={() => onNavigate(Page.Projects)}
-            className="technical-mono text-xl md:text-2xl font-light hover:text-primary lowercase tracking-tight"
-          >
-            projects
-          </button>
-          <button
-            onClick={() => onNavigate(Page.Blog)}
-            className="technical-mono text-xl md:text-2xl font-light hover:text-primary lowercase tracking-tight"
-          >
-            blog
-          </button>
-          <button
-            onClick={() => onNavigate(Page.Contact)}
-            className="technical-mono text-xl md:text-2xl font-light hover:text-primary lowercase tracking-tight"
-          >
-            contact
-          </button>
-        </nav>
-      </div>
+const HomeView: React.FC = () => (
+  <div className="max-w-[440px] italic">
+    <h1 className="font-bold">hi, i’m brandon</h1>
+    <div className="mt-5 space-y-[1.1em]">
+      <p>i’m a postgrad student @ imperial college london studying artificial intelligence. my research has focused on nlp systems to support language learners.</p>
+      <p>
+        i think a lot about how ai is transforming society, how we can best leverage its capacity, and how we can ensure that its
+        potential is harnessed for good. sometimes I <a className={link} href="#blog">blog</a> these thoughts.
+      </p>
+      <p>
+        i designed enterprise-scale AI solutions @ accenture, and have since worked on many other
+        fun <a className={link} href="#projects">projects</a>. all focus on applied ai.
+      </p>
     </div>
-  );
-};
-
-const IconSocialLink: React.FC<{ icon: React.ReactNode; label: string; href: string; target?: string; rel?: string }> = ({ icon, label, href, target, rel }) => (
-  <a
-    className="relative group flex flex-col items-center text-gray-400 hover:text-primary"
-    href={href}
-    target={target}
-    rel={rel}
-    aria-label={label}
-  >
-    <div className="p-2">
-      {icon}
-    </div>
-    <span className="absolute -bottom-6 text-[9px] uppercase tracking-[0.2em] font-bold opacity-0 group-hover:opacity-100 pointer-events-none">
-      {label}
-    </span>
-  </a>
+    <p className="mt-6 flex gap-4 not-italic [&_a]:p-1 [&_a]:-m-1 [&_a:hover]:opacity-60">
+      <a href={`mailto:${EMAIL}`} aria-label="Email"><FiAtSign /></a>
+      <a href="https://www.linkedin.com/in/brandonwooding" aria-label="LinkedIn" {...ext}><FiLinkedin /></a>
+      <a href="https://www.github.com/brandonwooding" aria-label="GitHub" {...ext}><FiGithub /></a>
+      <a href="/cv.pdf" aria-label="CV" {...ext}><FiFileText /></a>
+    </p>
+  </div>
 );
 
 export default HomeView;

@@ -8,7 +8,7 @@
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Fraunces:opsz,wght,SOFT@72,900,100&family=Anton&family=Oswald:wght@700&display=swap" rel="stylesheet"/>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -17,9 +17,13 @@
                 extend: {
                     colors: {
                         "primary": "#135bec",
+                        "ink": "#0d34a0",
+                        "rule": "#ececec",
+                        "muted": "#5559ad",
+                        "line": "rgba(4,9,166,.22)",
                     },
                     fontFamily: {
-                        "display": ["Space Grotesk", "sans-serif"],
+                        "display": ["Roboto", "sans-serif"],
                         "mono": ["JetBrains Mono", "Courier Prime", "monospace"]
                     }
                 },
@@ -29,7 +33,7 @@
     <style type="text/tailwindcss">
         @layer base {
             body {
-                @apply font-display bg-white text-[#111318] dark:bg-[#0a0a0a] dark:text-white transition-colors duration-300;
+                @apply font-display bg-white text-ink antialiased text-[13px] leading-[1.7];
             }
             .technical-mono {
                 @apply font-mono;
@@ -42,14 +46,17 @@
     "react/": "https://esm.sh/react@^19.2.3/",
     "react": "https://esm.sh/react@^19.2.3",
     "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "lucide-react": "https://esm.sh/lucide-react@0.474.0",
-    "@google/genai": "https://esm.sh/@google/genai@^1.37.0"
+    "lucide-react": "https://esm.sh/lucide-react@0.474.0"
   }
 }
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
 <body>
+    <script>
+      // 3D landing page: paint the background white before any JS loads, so there's no white flash before the loader
+      if (new URLSearchParams(location.search).get('v') === '3d' && (!location.hash || location.hash === '#home' || location.hash === '#profile')) document.body.style.background = '#ffffff';
+    </script>
     <div id="root"></div>
 <script type="module" src="/src/index.tsx"></script>
 </body>

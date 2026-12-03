@@ -25,3 +25,14 @@ dist-ssr
 
 # Other
 .env
+# unoptimised Sketchfab downloads
+models-src/
+# original click recordings (trimmed copies live in public/clicks)
+sounds-src/
+# originals of photos shrunk by scripts/shrink-photos.sh
+media-src/
+# 3D desk assets: kept locally, not shipped while the 3D landing page is disconnected
+public/clicks/
+public/hdri/
+public/models/
+public/textures/

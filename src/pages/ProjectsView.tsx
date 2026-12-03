@@ -1,165 +1,114 @@
+import React, { useRef, useState } from 'react';
+import ReactMarkdown, { Components } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { PROJECTS } from '../data/projects';
+import { HEADING, formatDate } from '../layout/Layout';
 
-import React, { useState } from 'react';
-import { Project } from '../../types';
-import projectsData from '../data/projects.json';
+const round = 'grid place-items-center rounded-full bg-ink/55 text-white hover:bg-ink/75';
+const arrow = `absolute inset-0 m-auto w-8 h-8 ${round}`;
 
-const PROJECTS: Project[] = (projectsData as Project[]).sort(
-  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-);
+const Media: React.FC<{ src: string; alt: string; className: string }> = ({ src, alt, className }) =>
+  /\.(mp4|webm)$/i.test(src)
+    ? <video src={src} className={className} muted loop playsInline autoPlay aria-label={alt} />
+    : <img src={src} alt={alt} className={className} />;
 
-const ProjectsView: React.FC = () => {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+// current item in the middle, its neighbours either side; wraps round both ways, starts on the first file.
+// Clicking the middle one opens the same carousel full screen (a native <dialog>: Esc closes, focus stays inside).
+const Gallery: React.FC<{ media: string[]; alt: string }> = ({ media, alt }) => {
+  const [i, setI] = useState(0);
+  const full = useRef<HTMLDialogElement>(null);
+  const n = media.length;
+  const at = (k: number) => media[(k + n) % n];
+  const go = (dir: number) => setI((k) => (k + dir + n) % n);
+  const label = `${alt} ${i + 1} of ${n}`;
 
-  const toggleExpand = (id: string) => {
-    setExpandedId(expandedId === id ? null : id);
-  };
-
-  const askMarkus = (nickname: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const message = `Give me some details on Brandon's ${nickname} project`;
-    window.dispatchEvent(new CustomEvent('askMarkus', { detail: { message } }));
-  };
+  const side = (dir: -1 | 1) => (
+    <div className="relative">
+      <Media src={at(i + dir)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
+      <button onClick={() => go(dir)} aria-label={dir < 0 ? 'Previous' : 'Next'} className={arrow}>
+        {dir < 0 ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+      </button>
+    </div>
+  );
+  const middle = (
+    <button onClick={() => full.current?.showModal()} aria-label={`${label}, open full screen`} className="block cursor-zoom-in">
+      <Media key={at(i)} src={at(i)} alt={label} className={n === 1 ? 'w-full h-auto max-h-[420px] object-contain' : 'w-full aspect-[16/9] object-cover'} />
+    </button>
+  );
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12 animate-in slide-in-from-bottom-4 duration-700">
-      {/* Header */}
-      <div className="mb-16">
-        <h2 className="text-4xl md:text-6xl technical-mono tracking-tighter lowercase mb-4">projects</h2>
-        <p className="text-gray-500 dark:text-gray-400 leading-relaxed technical-mono max-w-xl">
-          A collection of cool things I've built
-        </p>
-      </div>
+    <>
+      {n === 1 ? <div className="mb-5">{middle}</div> : (
+        <div className="grid grid-cols-[1fr_2fr_1fr] gap-3 mb-5" aria-roledescription="carousel">
+          {side(-1)}{middle}{side(1)}
+        </div>
+      )}
+      <dialog
+        ref={full}
+        aria-label={alt}
+        className="fixed inset-0 w-screen h-screen max-w-none max-h-none m-0 p-0 bg-white backdrop:bg-transparent text-ink"
+        onClick={(e) => { if (e.target === e.currentTarget) full.current?.close(); }}
+        onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }}
+      >
+        <div className="flex items-center justify-center w-full h-full pointer-events-none">
+          <Media key={at(i)} src={at(i)} alt={label} className="max-w-[calc(100vw-9rem)] max-h-[calc(100vh-7rem)] object-contain pointer-events-auto" />
+        </div>
+        <button onClick={() => full.current?.close()} aria-label="Close" className={`absolute top-5 right-5 w-9 h-9 ${round}`}><X size={18} /></button>
+        {n > 1 && (
+          <>
+            <button onClick={() => go(-1)} aria-label="Previous" className={`absolute left-5 top-1/2 -translate-y-1/2 w-10 h-10 ${round}`}><ChevronLeft size={20} /></button>
+            <button onClick={() => go(1)} aria-label="Next" className={`absolute right-5 top-1/2 -translate-y-1/2 w-10 h-10 ${round}`}><ChevronRight size={20} /></button>
+            <p className="absolute bottom-5 inset-x-0 text-center text-[11px] tabular-nums">{i + 1} / {n}</p>
+          </>
+        )}
+      </dialog>
+    </>
+  );
+};
 
-      {/* Project list */}
-      <div className="space-y-6">
-        {PROJECTS.map((project, index) => {
-          const isExpanded = expandedId === project.id;
-          return (
-            <div
-              key={project.id}
-              className="border-2 border-black dark:border-white"
-            >
-              {/* Window title bar */}
-              <div
-                className="bg-black dark:bg-white px-3 py-1 flex items-center justify-between cursor-pointer"
-                onClick={() => toggleExpand(project.id)}
-              >
-                <span className="technical-mono text-xs text-white dark:text-black">
-                  [{String(index + 1).padStart(2, '0')}] {project.nickname}.proj
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={(e) => askMarkus(project.nickname, e)}
-                    className="technical-mono text-xs text-white dark:text-black flex items-center gap-1 group"
-                  >
-                    <span className="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                      ask_markus
-                    </span>
-                    [?]
-                  </button>
-                  <span className="technical-mono text-xs text-white dark:text-black">
-                    {isExpanded ? '[-]' : '[+]'}
-                  </span>
-                </div>
-              </div>
+// headings render as italic labels at body size: "## Overview" -> "Overview:"
+const label = ({ children }: { children?: React.ReactNode }) => {
+  const text = React.Children.toArray(children).join('');
+  return <p className="italic !mt-5 first:!mt-0">{text.endsWith(':') ? text : `${text}:`}</p>;
+};
+const components: Components = {
+  h1: label, h2: label, h3: label, h4: label,
+  // links in write-ups open in a new tab, so the projects page stays open
+  a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
+};
 
-              {/* Window content */}
-              <div className="p-4 bg-gray-50 dark:bg-gray-900">
-                <div
-                  className="cursor-pointer"
-                  onClick={() => toggleExpand(project.id)}
-                >
-                  {/* Meta row */}
-                  <div className="flex flex-wrap items-center gap-2 mb-3 technical-mono text-xs">
-                    <span className="border border-black dark:border-white px-2 py-0.5 text-primary">
-                      [{project.category.toUpperCase()}]
-                    </span>
-                    <span className="text-gray-500">//</span>
-                    <span className="text-gray-600 dark:text-gray-400">{new Date(project.date).getFullYear()}</span>
-                    <span className="text-gray-500">//</span>
-                    <span className="text-gray-600 dark:text-gray-400">{project.context}</span>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="technical-mono text-xl md:text-2xl mb-3 text-gray-800 dark:text-gray-200">
-                    &gt; {project.title}
-                  </h3>
-
-                  {/* Summary */}
-                  <p className="technical-mono text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                    {project.summary}
-                  </p>
-
-                  {project.link && (
-                    <a
-                      href={project.link}
-                      onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                      className="technical-mono text-xs text-primary hover:underline mt-3 inline-block"
-                    >
-                      [OPEN_LINK]
-                    </a>
-                  )}
-                </div>
-
-                {/* Expanded content */}
-                <div className={`overflow-hidden transition-all duration-300 ${isExpanded ? 'max-h-[2000px] opacity-100 mt-6' : 'max-h-0 opacity-0'}`}>
-                  <div className="border-t-2 border-dashed border-gray-300 dark:border-gray-700 pt-4 space-y-6">
-
-                    {/* Tech Stack */}
-                    <div>
-                      <h4 className="technical-mono text-xs text-gray-500 mb-2">├── TECH_STACK</h4>
-                      <div className="flex flex-wrap gap-2 pl-4">
-                        {project.techStack.map((tech) => (
-                          <span key={tech} className="technical-mono text-xs px-2 py-1 border border-black dark:border-white text-gray-700 dark:text-gray-300">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Interesting Components */}
-                    <div>
-                      <h4 className="technical-mono text-xs text-gray-500 mb-2">├── COMPONENTS</h4>
-                      <div className="space-y-3 pl-4">
-                        {project.interestingComponents.map((component) => (
-                          <div key={component.title} className="border-l-2 border-gray-300 dark:border-gray-700 pl-3">
-                            <h5 className="technical-mono text-sm text-gray-800 dark:text-gray-200">
-                              &gt; {component.title}
-                            </h5>
-                            <p className="technical-mono text-gray-500 dark:text-gray-400 text-xs mt-1 leading-relaxed">
-                              {component.description}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Outcomes */}
-                    <div>
-                      <h4 className="technical-mono text-xs text-gray-500 mb-2">└── OUTCOMES</h4>
-                      <ul className="pl-4 space-y-1">
-                        {project.outcomes.map((outcome, idx) => (
-                          <li key={idx} className="technical-mono text-gray-600 dark:text-gray-300 text-xs">
-                            • {outcome}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                  </div>
-                </div>
-              </div>
+const ProjectsView: React.FC = () => {
+  // the gallery only mounts once a row is opened, so closed projects don't download their photos
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  return (
+  <div className="max-w-[560px]">
+    <h1 className={HEADING}>Projects</h1>
+    <div className="mt-8 border-t border-rule">
+      {PROJECTS.map((p) => (
+        <details key={p.id} className="group border-b border-rule" onToggle={(e) => { const o = e.currentTarget.open; setOpen((s) => ({ ...s, [p.id]: o })); }}>
+          <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer py-4 grid grid-cols-[28px_minmax(0,1fr)] items-center hover:[&_.title]:underline">
+            <ChevronRight aria-hidden size={18} strokeWidth={1} className="text-ink/30 transition-transform group-open:rotate-90" />
+            <span>
+              <span className="title">{p.title} [ {formatDate(p.date, false)} ]</span>
+              <span className="block mt-1 text-[11px]">
+                {[p.type, p.context && (p.contextUrl
+                  // stopPropagation: a click on the link shouldn't also open/close the row
+                  ? <a key="c" href={p.contextUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="underline">{p.context}</a>
+                  : p.context), p.partners].filter(Boolean).map((part, k) => <React.Fragment key={k}>{k > 0 && ' // '}{part}</React.Fragment>)}
+              </span>
+            </span>
+          </summary>
+          <div className="pl-[14px] pb-6">
+            {open[p.id] && p.media.length > 0 && <Gallery media={p.media} alt={p.title} />}
+            <div className="writeup">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={p.asset}>{p.body}</ReactMarkdown>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Footer */}
-      <div className="mt-12 technical-mono text-xs text-gray-400 text-center">
-        ─────────────────────────────────────────<br />
-        [{PROJECTS.length}] projects loaded :: EOF
-      </div>
+          </div>
+        </details>
+      ))}
     </div>
+  </div>
   );
 };
 

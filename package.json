@@ -6,20 +6,29 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "import-substack": "node scripts/import-substack.mjs",
+    "shrink-photos": "sh scripts/shrink-photos.sh"
   },
   "dependencies": {
     "@google/genai": "^1.37.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "lucide-react": "0.474.0",
+    "postprocessing": "^6.39.6",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-icons": "^5.5.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "turndown": "^7.2.5",
     "typescript": "~5.8.2",
     "vite": "^6.2.0",
     "vite-plugin-svgr": "^4.5.0"

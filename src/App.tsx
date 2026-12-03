@@ -1,52 +1,37 @@
-
 import React, { useState, useEffect } from 'react';
 import { Page } from '../types';
 import HomeView from './pages/HomeView';
-import ProjectsPlaceholder from './pages/ProjectsPlaceholder';
+import WritingsView from './pages/WritingsView';
 import ProjectsView from './pages/ProjectsView';
-import BlogPlaceholder from './pages/BlogPlaceholder';
-import ContactView from './pages/ContactView';
 import Layout from './layout/Layout';
-import ChatWidget from './components/ChatWidget';
+
+// 3D desk landing page (pages/Home3DView + components/desk) is disconnected for now. To reconnect:
+//   const Home3DView = lazy(() => import('./pages/Home3DView'));
+//   if (new URLSearchParams(location.search).get('v') === '3d' && currentPage === Page.Profile)
+//     return <Suspense fallback={<DeskLoader progress={3} />}><Home3DView /></Suspense>;
+
+// old hashes, still used by the 3D desk's hotspots
+const ALIASES: Record<string, Page> = { home: Page.Profile, writings: Page.Blog, contact: Page.Profile };
+
+// #blog/<post-id> opens one post
+const routeFromHash = (): [Page, string?] => {
+  const [hash, id] = window.location.hash.replace('#', '').split('/');
+  if (ALIASES[hash]) return [ALIASES[hash]];
+  return (Object.values(Page) as string[]).includes(hash) ? [hash as Page, id] : [Page.Profile];
+};
 
 const App: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState<Page>(Page.Home);
+  const [[currentPage, id], setRoute] = useState(routeFromHash);
 
-  // Simple hash-based router
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '') as Page;
-      if (Object.values(Page).includes(hash)) {
-        setCurrentPage(hash);
-      } else {
-        setCurrentPage(Page.Home);
-      }
-      window.scrollTo(0, 0);
-    };
-
-    window.addEventListener('hashchange', handleHashChange);
-    handleHashChange(); // Initial load
-
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const onHashChange = () => { setRoute(routeFromHash()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
-
-  const renderContent = () => {
-    switch (currentPage) {
-      case Page.Projects:
-        return <ProjectsView />;
-      case Page.Blog:
-        return <BlogPlaceholder />;
-      case Page.Contact:
-        return <ContactView />;
-      default:
-        return <HomeView onNavigate={(p) => window.location.hash = p} />;
-    }
-  };
 
   return (
     <Layout currentPage={currentPage}>
-      {renderContent()}
-      <ChatWidget />
+      {currentPage === Page.Blog ? <WritingsView postId={id} /> : currentPage === Page.Projects ? <ProjectsView /> : <HomeView />}
     </Layout>
   );
 };
