@@ -15,7 +15,7 @@ const HomeView: React.FC = () => (
         potential is harnessed for good. sometimes I <a className={link} href="#blog">blog</a> these thoughts.
       </p>
       <p>
-        i designed enterprise-scale AI solutions @ accenture, and have since worked on many other
+        i used to design enterprise-scale data & ai solutions @ accenture, and have since worked on many other
         fun <a className={link} href="#projects">projects</a>. all focus on applied ai.
       </p>
     </div>
