@@ -57,7 +57,7 @@ const PostView: React.FC<{ post: Post }> = ({ post }) => (
       </div>
       <aside className="flex md:flex-col md:items-end flex-wrap gap-2 mt-8 md:mt-0 md:ml-auto md:sticky md:top-14 self-start text-[11px]">
         {post.href && (
-          <a href={post.href} target="_blank" rel="noopener noreferrer" className="px-2 py-[2px] bg-[#ec662b] text-white hover:opacity-80">substack ↗</a>
+          <a href={post.href} target="_blank" rel="noopener noreferrer" className="px-2 py-[2px] bg-[#ec662b] text-white hover:opacity-80">substack {/* \uFE0E: draw the arrow as text, not as an emoji on phones */}{"\u2197\uFE0E"}</a>
         )}
         {post.tags.map((t) => <span key={t} className="px-2 py-[1px] border border-rule text-ink/50 italic">{t}</span>)}
       </aside>
