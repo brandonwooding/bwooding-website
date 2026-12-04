@@ -49,7 +49,8 @@ export const toMarkdown = (html, images = []) => {
       return `\n\n[^${num}]: ${body}\n\n`;
     },
   });
-  return td.turndown(html).trim() + '\n';
+  // bold inside a heading would fight the site's heading style (# bold italic, ## italic), so drop it
+  return td.turndown(html).replace(/^(#+ .*)$/gm, (h) => h.replace(/\*\*/g, '')).trim() + '\n';
 };
 
 const extFor = (type) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' })[type.split(';')[0]] ?? 'png';
@@ -57,10 +58,11 @@ const extFor = (type) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif'
 const selfCheck = () => {
   const imgs = [];
   const md = toMarkdown(
-    '<h2>Head</h2><p>Text<a class="footnote-anchor" href="#footnote-1">1</a>.</p>' +
+    '<h2>Head</h2><h3><strong>Bold head:</strong></h3><p>Text<a class="footnote-anchor" href="#footnote-1">1</a>.</p>' +
     '<div class="captioned-image-container"><figure><img src="https://x/a.png" alt=""><figcaption class="image-caption">Cap</figcaption></figure></div>' +
     '<div class="footnote"><a class="footnote-number" href="#footnote-anchor-1">1</a><div class="footnote-content"><p>A <em>note</em>.</p></div></div>', imgs);
   assert.match(md, /^## Head/);
+  assert.match(md, /^### Bold head:$/m);
   assert.match(md, /Text\[\^1\]\./);
   assert.match(md, /!\[\]\(\.\/image-1 "Cap"\)/);
   assert.match(md, /\[\^1\]: A \*note\*\./);
