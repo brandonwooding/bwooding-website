@@ -61,8 +61,9 @@ const Gallery: React.FC<{ media: string[]; alt: string }> = ({ media, alt }) => 
       <dialog
         ref={full}
         aria-label={alt}
-        // dvh, not vh: on phones vh is taller than the visible screen, which pushed the photo off centre
-        className="fixed inset-0 w-full h-[100dvh] max-w-none max-h-none m-0 p-0 bg-white backdrop:bg-white text-ink"
+        // dvh, not vh: on phones vh is taller than the visible screen, which pushed the photo off centre.
+        // touch-none: a drag can't scroll or slide the view (swipes still arrive as touch events)
+        className="fixed inset-0 w-full h-[100dvh] max-w-none max-h-none m-0 p-0 bg-white backdrop:bg-white text-ink touch-none"
         onClick={(e) => { if (e.target === e.currentTarget) full.current?.close(); }}
         onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }}
         {...swipe}

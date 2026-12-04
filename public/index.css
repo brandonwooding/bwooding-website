@@ -11,3 +11,6 @@
 .writeup .footnotes { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid #ececec; font-size: 11px; }
 .writeup .footnotes ol { list-style: decimal; padding-left: 18px; }
 .writeup .data-footnote-backref { text-decoration: none; }
+
+/* full-screen photo open: the page behind can't scroll */
+html:has(dialog[open]) { overflow: hidden; }
