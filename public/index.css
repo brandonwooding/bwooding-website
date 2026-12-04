@@ -14,3 +14,6 @@
 
 /* full-screen photo open: the page behind can't scroll */
 html:has(dialog[open]) { overflow: hidden; }
+
+/* JetBrains Mono runs larger than Roboto at the same size, so inline code is set a touch smaller to match */
+.writeup code { font-size: 0.88em; }
