@@ -1,6 +1,6 @@
 ---
 title: "LLMs play Wordle"
-date: "2026-06"
+date: "2026-05"
 type: "Personal Project"
 context: "New York Times Games"
 ---
