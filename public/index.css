@@ -1,7 +1,9 @@
 ::selection { background: #0d34a0; color: #fff; }
 /* project write-ups are markdown; give them plain document spacing */
-.writeup p + p, .writeup p + ul, .writeup ul + p { margin-top: 1em; }
+.writeup p + p, .writeup p + ul, .writeup ul + p, .writeup p + ol, .writeup ol + p { margin-top: 1em; }
+/* tailwind strips list markers; give them back */
 .writeup ul { list-style: disc; padding-left: 18px; margin-top: 8px; }
+.writeup ol { list-style: decimal; padding-left: 18px; }
 .writeup li + li { margin-top: 6px; }
 .writeup a { text-decoration: underline; }
 .writeup strong { font-weight: 650; }
@@ -9,7 +11,6 @@
 /* gfm footnotes: small superscript refs, notes listed under a rule */
 .writeup sup a { text-decoration: none; font-size: 11px; padding: 0 1px; }
 .writeup .footnotes { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid #ececec; font-size: 11px; }
-.writeup .footnotes ol { list-style: decimal; padding-left: 18px; }
 .writeup .data-footnote-backref { text-decoration: none; }
 
 /* full-screen photo open: the page behind can't scroll */
