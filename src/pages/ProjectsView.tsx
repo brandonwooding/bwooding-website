@@ -23,8 +23,21 @@ const Gallery: React.FC<{ media: string[]; alt: string }> = ({ media, alt }) => 
   const go = (dir: number) => setI((k) => (k + dir + n) % n);
   const label = `${alt} ${i + 1} of ${n}`;
 
+  // phones: swipe left/right to move (a mostly-sideways drag of 40px+, so scrolling the page still works)
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const swipe = n > 1 ? {
+    onTouchStart: (e: React.TouchEvent) => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; },
+    onTouchEnd: (e: React.TouchEvent) => {
+      if (!start.current) return;
+      const dx = e.changedTouches[0].clientX - start.current.x, dy = e.changedTouches[0].clientY - start.current.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+      start.current = null;
+    },
+  } : {};
+
+  // the neighbours only show on wider screens; on phones the current photo takes the full width
   const side = (dir: -1 | 1) => (
-    <div className="relative">
+    <div className="relative max-md:hidden">
       <Media src={at(i + dir)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
       <button onClick={() => go(dir)} aria-label={dir < 0 ? 'Previous' : 'Next'} className={arrow}>
         {dir < 0 ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
@@ -32,7 +45,7 @@ const Gallery: React.FC<{ media: string[]; alt: string }> = ({ media, alt }) => 
     </div>
   );
   const middle = (
-    <button onClick={() => full.current?.showModal()} aria-label={`${label}, open full screen`} className="block cursor-zoom-in">
+    <button onClick={() => full.current?.showModal()} aria-label={`${label}, open full screen`} className="block cursor-zoom-in" {...swipe}>
       <Media key={at(i)} src={at(i)} alt={label} className={n === 1 ? 'w-full h-auto max-h-[420px] object-contain' : 'w-full aspect-[16/9] object-cover'} />
     </button>
   );
@@ -40,25 +53,28 @@ const Gallery: React.FC<{ media: string[]; alt: string }> = ({ media, alt }) => 
   return (
     <>
       {n === 1 ? <div className="mb-5">{middle}</div> : (
-        <div className="grid grid-cols-[1fr_2fr_1fr] gap-3 mb-5" aria-roledescription="carousel">
-          {side(-1)}{middle}{side(1)}
+        <div className="mb-5" aria-roledescription="carousel">
+          <div className="grid md:grid-cols-[1fr_2fr_1fr] gap-3">{side(-1)}{middle}{side(1)}</div>
+          <p className="md:hidden mt-2 text-center text-[11px] tabular-nums">{i + 1} / {n}</p>
         </div>
       )}
       <dialog
         ref={full}
         aria-label={alt}
-        className="fixed inset-0 w-screen h-screen max-w-none max-h-none m-0 p-0 bg-white backdrop:bg-transparent text-ink"
+        // dvh, not vh: on phones vh is taller than the visible screen, which pushed the photo off centre
+        className="fixed inset-0 w-full h-[100dvh] max-w-none max-h-none m-0 p-0 bg-white backdrop:bg-white text-ink"
         onClick={(e) => { if (e.target === e.currentTarget) full.current?.close(); }}
         onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }}
+        {...swipe}
       >
         <div className="flex items-center justify-center w-full h-full pointer-events-none">
-          <Media key={at(i)} src={at(i)} alt={label} className="max-w-[calc(100vw-9rem)] max-h-[calc(100vh-7rem)] object-contain pointer-events-auto" />
+          <Media key={at(i)} src={at(i)} alt={label} className="max-w-full md:max-w-[calc(100vw-9rem)] max-h-[calc(100dvh-7rem)] object-contain pointer-events-auto" />
         </div>
         <button onClick={() => full.current?.close()} aria-label="Close" className={`absolute top-5 right-5 w-9 h-9 ${round}`}><X size={18} /></button>
         {n > 1 && (
           <>
-            <button onClick={() => go(-1)} aria-label="Previous" className={`absolute left-5 top-1/2 -translate-y-1/2 w-10 h-10 ${round}`}><ChevronLeft size={20} /></button>
-            <button onClick={() => go(1)} aria-label="Next" className={`absolute right-5 top-1/2 -translate-y-1/2 w-10 h-10 ${round}`}><ChevronRight size={20} /></button>
+            <button onClick={() => go(-1)} aria-label="Previous" className={`absolute left-5 top-1/2 -translate-y-1/2 w-10 h-10 max-md:hidden ${round}`}><ChevronLeft size={20} /></button>
+            <button onClick={() => go(1)} aria-label="Next" className={`absolute right-5 top-1/2 -translate-y-1/2 w-10 h-10 max-md:hidden ${round}`}><ChevronRight size={20} /></button>
             <p className="absolute bottom-5 inset-x-0 text-center text-[11px] tabular-nums">{i + 1} / {n}</p>
           </>
         )}
