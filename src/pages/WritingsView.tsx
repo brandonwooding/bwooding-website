@@ -38,22 +38,30 @@ const scrollToAnchor = (e: React.MouseEvent) => {
   document.getElementById(a.getAttribute('href')!.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
+// wide screens: the 560px column is centred on the window; 604 = 280 (half the column) + 324 (main starts at 300 + px-6)
+const column = 'max-w-[560px] flex-1 min-w-0 xl:ml-[calc(50vw-604px)]';
+
+// the substack link and tags share a row with the divider, so their top lines up with it however long the title is
 const PostView: React.FC<{ post: Post }> = ({ post }) => (
-  <article className="md:flex gap-10">
-    <div className="max-w-[560px] flex-1 min-w-0">
-      <h1 className="font-bold italic">{post.title}</h1>
+  <article>
+    <div className={column}>
+      <h1 className="font-bold italic text-[17px] leading-snug">{post.title}</h1>
       <time className={date}>{formatDate(post.date)}</time>
-      <hr className="mt-4 mb-4 border-rule" />
-      <div className="writeup" onClick={scrollToAnchor}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components(post)}>{post.body}</ReactMarkdown>
-      </div>
     </div>
-    <aside className="flex md:flex-col md:items-end flex-wrap gap-2 mt-8 md:mt-14 md:ml-auto md:sticky md:top-14 self-start text-[11px]">
-      {post.href && (
-        <a href={post.href} target="_blank" rel="noopener noreferrer" className="px-2 py-[2px] bg-[#ec662b] text-white hover:opacity-80">substack ↗</a>
-      )}
-      {post.tags.map((t) => <span key={t} className="px-2 py-[1px] border border-rule text-ink/50 italic">{t}</span>)}
-    </aside>
+    <div className="md:flex gap-10 mt-4">
+      <div className={column}>
+        <hr className="mb-4 border-rule" />
+        <div className="writeup" onClick={scrollToAnchor}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={components(post)}>{post.body}</ReactMarkdown>
+        </div>
+      </div>
+      <aside className="flex md:flex-col md:items-end flex-wrap gap-2 mt-8 md:mt-0 md:ml-auto md:sticky md:top-14 self-start text-[11px]">
+        {post.href && (
+          <a href={post.href} target="_blank" rel="noopener noreferrer" className="px-2 py-[2px] bg-[#ec662b] text-white hover:opacity-80">substack ↗</a>
+        )}
+        {post.tags.map((t) => <span key={t} className="px-2 py-[1px] border border-rule text-ink/50 italic">{t}</span>)}
+      </aside>
+    </div>
   </article>
 );
 
